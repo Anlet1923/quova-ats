@@ -69,7 +69,7 @@ public class Candidato {
 	@ElementCollection(fetch = FetchType.LAZY)
 	@CollectionTable(name = "candidato_turno", joinColumns = @JoinColumn(name = "candidato_id"))
 	@Enumerated(EnumType.STRING)
-	@Column(name = "turno", length = 20)
+	@Column(name = "turno", length = 20, nullable = false)
 	@Builder.Default
 	private Set<Turno> turnos = new HashSet<>();
 

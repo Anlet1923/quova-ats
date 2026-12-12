@@ -1,0 +1,21 @@
+# Blueprint de Render para el backend (Spring Boot + MySQL externo)
+services:
+  - type: web
+    name: quova-ats-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: mysql
+      - key: QUOVA_DB_URL
+        sync: false
+      - key: QUOVA_DB_USER
+        sync: false
+      - key: QUOVA_DB_PASSWORD
+        sync: false
+      - key: QUOVA_JWT_SECRET
+        generateValue: true

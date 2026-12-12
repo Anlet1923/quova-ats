@@ -1,0 +1,41 @@
+# Publica el frontend en Vercel cada vez que cambia algo en frontend/ en la rama main.
+# Requiere el secreto VERCEL_TOKEN en Settings > Secrets and variables > Actions.
+name: Desplegar frontend en Vercel
+
+on:
+  push:
+    branches: [main]
+    paths: ['frontend/**']
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-produccion
+  cancel-in-progress: true
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VERCEL_ORG_ID: team_Is0gROJiwX4wKb090sztWD2J
+      VERCEL_PROJECT_ID: prj_R2TXKoAFr0nPEfguZUYK9q8AK5rI
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Descargar configuracion del proyecto
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Compilar
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Publicar en produccion
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}

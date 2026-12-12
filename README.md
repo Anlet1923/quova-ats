@@ -5,6 +5,55 @@ Sistema web de reclutamiento para las tiendas de Quova (moda y calzado).
 - **Backend:** Java 17, Spring Boot 3.5, Spring Data JPA, Spring Security con JWT, H2.
 - **Frontend:** React 18, Vite, TypeScript, Tailwind CSS.
 
+## Producción
+
+| Parte | Dónde | Enlace |
+|---|---|---|
+| App (panel) | Vercel | https://quova-ats.vercel.app |
+| Portal del candidato | Vercel | https://quova-ats.vercel.app/postular/demo-vend-mira |
+| API (backend) | Render (plan gratis, Docker) | https://quova-ats-api.onrender.com |
+| Documentación de la API | Render | https://quova-ats-api.onrender.com/swagger-ui.html |
+| Base de datos | MySQL 8 en Aiven (plan Developer) | Solo accesible con las credenciales de Aiven |
+
+El frontend llama a `/api/...` y Vercel reenvía esas peticiones al backend en Render (ver `frontend/vercel.json`), así que no hace falta configurar CORS.
+
+### Despliegue automático
+
+Cada `push` a `main` publica solo lo que cambió:
+
+| Si cambias… | Se actualiza | Cómo | Dónde ver el avance |
+|---|---|---|---|
+| `backend/` | Backend | Render reconstruye la imagen de `backend/Dockerfile` (Auto-Deploy *On Commit*) | Panel de Render → `quova-ats-api` → Events / Logs |
+| `frontend/` | Frontend | GitHub Actions (`.github/workflows/deploy-frontend.yml`) publica en Vercel | Pestaña **Actions** del repositorio |
+| Otros archivos | Nada | — | — |
+
+Si un despliegue falla, sigue funcionando la versión anterior. El frontend también se puede publicar a mano desde la carpeta `frontend` con `vercel --prod`.
+
+### Configuración
+
+**Render** (variables de entorno del servicio `quova-ats-api`, definido en `render.yaml`):
+
+| Variable | Valor |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `mysql` |
+| `QUOVA_DB_URL` | `jdbc:mysql://HOST:PUERTO/defaultdb?sslMode=REQUIRED` (datos de Aiven) |
+| `QUOVA_DB_USER` / `QUOVA_DB_PASSWORD` | Usuario y contraseña de Aiven |
+| `QUOVA_JWT_SECRET` | Generado por Render |
+
+**GitHub** (Settings → Secrets and variables → Actions):
+
+| Secreto | Valor |
+|---|---|
+| `VERCEL_TOKEN` | Token de Vercel (Account Settings → Tokens). Si vence, crea otro y reemplázalo aquí. |
+
+### Limitaciones conocidas
+
+- **El backend se duerme** tras 15 minutos sin uso (plan gratis de Render). La primera petición después tarda unos 50 segundos.
+- **Los CV subidos se pierden** cuando Render reinicia o vuelve a desplegar el backend, porque se guardan en el disco temporal del contenedor (`./data/cv`). Los datos de la base (vacantes, candidatos, historial) sí se conservan en MySQL. Para conservar los CV habría que guardarlos en la base o en un servicio de archivos, o usar un hosting con disco persistente.
+- **Usuarios de prueba en producción:** la base se llenó con los usuarios de la sección *Usuarios de prueba*, cuya contraseña está publicada en este README. Hay que cambiarlas o desactivar esas cuentas antes de usar la app con datos reales.
+- **Costo de la base:** Aiven Developer cuesta unos US$5 al mes. Durante la prueba de 30 días se paga con créditos; después hay que registrar una tarjeta o el servicio se apaga.
+- **Clave primaria obligatoria:** el MySQL de Aiven exige clave primaria en todas las tablas (`sql_require_primary_key`). Cualquier tabla nueva (por ejemplo, de un `@ElementCollection`) debe tenerla, o el backend no arrancará.
+
 ## Requisitos
 
 | Herramienta | Versión |

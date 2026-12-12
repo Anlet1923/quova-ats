@@ -5,14 +5,36 @@ Sistema web de reclutamiento para las tiendas de Quova (moda y calzado).
 - **Backend:** Java 17, Spring Boot 3.5, Spring Data JPA, Spring Security con JWT, H2.
 - **Frontend:** React 18, Vite, TypeScript, Tailwind CSS.
 
+## Acceso rápido
+
+| | Enlace |
+|---|---|
+| 🖥️ **Frontend (app)** | **https://quova-ats.vercel.app** |
+| 📝 Portal del candidato (sin cuenta) | https://quova-ats.vercel.app/postular/demo-vend-mira |
+| ⚙️ **Backend (API)** | **https://quova-ats-api.onrender.com** |
+| 📖 Documentación de la API (Swagger) | https://quova-ats-api.onrender.com/swagger-ui.html |
+
+> La primera carga puede tardar unos 50 segundos: el backend se duerme tras 15 minutos sin uso.
+
+### Usuarios para probar
+
+Contraseña de todos: **`Quova2026!`**
+
+| Correo | Rol |
+|---|---|
+| `reclutador@quova.pe` | Reclutador(a) de RR. HH. |
+| `admin@quova.pe` | Administrador |
+| `jefe.miraflores@quova.pe` | Jefe de tienda |
+| `gerente@quova.pe` | Gerente regional |
+
+Tras 5 intentos fallidos, la cuenta se bloquea 15 minutos.
+
 ## Producción
 
 | Parte | Dónde | Enlace |
 |---|---|---|
-| App (panel) | Vercel | https://quova-ats.vercel.app |
-| Portal del candidato | Vercel | https://quova-ats.vercel.app/postular/demo-vend-mira |
-| API (backend) | Render (plan gratis, Docker) | https://quova-ats-api.onrender.com |
-| Documentación de la API | Render | https://quova-ats-api.onrender.com/swagger-ui.html |
+| Frontend | Vercel | https://quova-ats.vercel.app |
+| Backend | Render (plan gratis, Docker) | https://quova-ats-api.onrender.com |
 | Base de datos | MySQL 8 en Aiven (plan Developer) | Solo accesible con las credenciales de Aiven |
 
 El frontend llama a `/api/...` y Vercel reenvía esas peticiones al backend en Render (ver `frontend/vercel.json`), así que no hace falta configurar CORS.
